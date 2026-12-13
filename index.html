@@ -93,6 +93,11 @@
   </div>
   <div class="media-divider"></div>
   <div class="media-row">
+    <select id="record-quality" aria-label="录制画质">
+      <option value="sd">流畅 720p</option>
+      <option value="hd" selected>高清 1080p</option>
+      <option value="uhd">超清 1440p</option>
+    </select>
     <button class="media-btn" id="record-toggle" type="button">开始录制</button>
     <span class="media-name" id="record-status">未录制</span>
   </div>
@@ -201,7 +206,14 @@
   // ---------- 录制并导出视频 ----------
   var recordBtn=document.getElementById('record-toggle');
   var recordStatus=document.getElementById('record-status');
+  var recordQuality=document.getElementById('record-quality');
   var recorder=null, recStream=null, recChunks=[], recTimer=null, recStart=0;
+  var recCanvas=null, recCtx=null, recRaf=0;
+  var REC_QUALITY={
+    sd:{size:720, bitrate:6000000},
+    hd:{size:1080, bitrate:12000000},
+    uhd:{size:1440, bitrate:20000000}
+  };
 
   function recordMime(){
     if(!window.MediaRecorder) return '';
@@ -215,7 +227,20 @@
   function startRecording(){
     var main=resolveMainCanvas();
     if(!main){recordStatus.textContent='场景尚未就绪';return;}
-    var stream=main.captureStream(60);
+    var q=REC_QUALITY[recordQuality.value]||REC_QUALITY.hd;
+
+    // 高清代理画布：按所选档位录制，避免直接用低分辨率主画布导致发糊
+    recCanvas=document.createElement('canvas');
+    recCanvas.width=q.size; recCanvas.height=q.size;
+    recCtx=recCanvas.getContext('2d');
+    recCtx.fillStyle='#07140f';
+    recCtx.fillRect(0,0,recCanvas.width,recCanvas.height);
+    var stream=recCanvas.captureStream(60);
+    recRaf=requestAnimationFrame(function drawLoop(){
+      if(recCtx){ recCtx.drawImage(main,0,0,recCanvas.width,recCanvas.height); }
+      recRaf=requestAnimationFrame(drawLoop);
+    });
+
     try{
       if(audio && audio.src && !audio.paused && audio.captureStream){
         var aStream=audio.captureStream();
@@ -225,13 +250,14 @@
     recStream=stream;
 
     var mime=recordMime();
-    var opts=mime?{mimeType:mime,videoBitsPerSecond:8000000}:{videoBitsPerSecond:8000000};
+    var opts=mime?{mimeType:mime,videoBitsPerSecond:q.bitrate}:{videoBitsPerSecond:q.bitrate};
     try{ recorder=new MediaRecorder(stream,opts); }
     catch(err){ recorder=new MediaRecorder(stream); }
     recChunks=[];
     recorder.ondataavailable=function(e){ if(e.data&&e.data.size) recChunks.push(e.data); };
     recorder.onstop=function(){
       try{
+        cancelAnimationFrame(recRaf); recRaf=0; recCtx=null; recCanvas=null;
         if(recStream){recStream.getTracks().forEach(function(t){t.stop();});}
         var type=recorder.mimeType||mime||'video/webm';
         var blob=new Blob(recChunks,{type:type});
