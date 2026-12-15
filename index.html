@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07140f"><title>暖暖的圣诞 · 手势粒子树</title><link rel="stylesheet" href="christmas.css?v=20261215p"><script type="importmap">{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script><script>/* 提升主渲染后备分辨率，避免导出视频发虚 */try{Object.defineProperty(window,'devicePixelRatio',{get:function(){return 2;},configurable:true});}catch(e){}</script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07140f"><title>暖暖的圣诞 · 手势粒子树</title><link rel="stylesheet" href="christmas.css?v=20261215q"><script type="importmap">{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script><script>/* 提升主渲染后备分辨率，避免导出视频发虚 */try{Object.defineProperty(window,'devicePixelRatio',{get:function(){return 2;},configurable:true});}catch(e){}</script></head>
 <body>
 <div id="scene" aria-label="可旋转的圣诞粒子场景"><video id="bg-video" muted loop autoplay playsinline webkit-playsinline></video></div>
 <header class="topbar"><a class="brand" href="/">✦ <span>暖暖的圣诞<small>Nikki Christmas Miracle</small></span></a><div class="top-actions"><span class="privacy">本地运行 · 照片不上传</span><button id="fullscreen" class="quiet" title="只看作品，按 Esc 退出全屏">全屏欣赏</button></div></header>
@@ -133,7 +133,7 @@
       .replace(/const MODEL_URL =[^\n]*/, 'const MODEL_URL = new URL("public/models/hand_landmarker.task", appRoot).href;');
     workerBlobUrl = URL.createObjectURL(new Blob([rewritten], {type:'application/javascript'}));
   }
-  fetch(workerFile+'?v=20261215p').then(function(r){return r.text();}).then(buildBlob).catch(function(){});
+  fetch(workerFile+'?v=20261215q').then(function(r){return r.text();}).then(buildBlob).catch(function(){});
   function PatchedWorker(url, opts){
     var href = url && url.toString ? url.toString() : String(url);
     if(workerBlobUrl && href.indexOf(workerFile) >= 0){
@@ -325,7 +325,7 @@
           if(sp.align==='center'){ recCtx.textAlign='center'; x=r.left*sx+r.width*sx/2; }
           else if(sp.align==='right'){ recCtx.textAlign='right'; x=r.right*sx; }
           else{ recCtx.textAlign='left'; }
-          recCtx.fillText(ln.text,x,y*sy);
+          recCtx.fillText(ln.text,x,y);
           y+=lh*sy;
         });
       });
@@ -424,5 +424,5 @@
   });
 })();
 </script>
-<script type="module" src="app.bundle.js?v=20261215p"></script>
+<script type="module" src="app.bundle.js?v=20261215q"></script>
 </body></html>
