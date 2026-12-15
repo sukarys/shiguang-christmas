@@ -191,10 +191,9 @@ html:fullscreen #photo-dialog :is(.photo-caption,.photo-nav,#close-photo){displa
 .footer-tagline{display:none!important}
 #creator-credit{display:none!important}
 
-/* 浅粉主题：仅对主场景画布做色相/饱和度/亮度滤镜，不改动程序与照片原始文件。
-   想微调：hue-rotate 角度越大越偏品红；saturate 控制饱和度；brightness 控制亮度。 */
+/* 保留 screen 混合让背景视频透出；不再叠加色相/饱和度/亮度滤镜，粒子保持程序原生配色。 */
 #scene #bg-video{position:absolute;top:96px;right:24px;width:42vw;max-width:560px;min-width:220px;aspect-ratio:16/9;height:auto;object-fit:cover;z-index:0;pointer-events:none;opacity:.70;border-radius:16px;border:1px solid rgba(247,199,218,.65);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 18px rgba(247,199,218,.18);background:#07140f}
-#scene canvas{position:absolute;inset:0;z-index:1;mix-blend-mode:screen;filter:hue-rotate(225deg) saturate(0.62) brightness(1.2)}
+#scene canvas{position:absolute;inset:0;z-index:1;mix-blend-mode:screen}
 
 /* 背景视频 / 背景音乐 控制面板 */
 .media-panel{position:fixed;left:24px;bottom:70px;z-index:30;width:252px;padding:14px 15px;background:rgba(13,29,22,.86);border:1px solid rgba(124,128,85,.36);border-radius:12px;backdrop-filter:blur(15px);color:#e9e6d9;font-size:12px;line-height:1.6}
