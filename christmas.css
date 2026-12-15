@@ -196,7 +196,7 @@ html:fullscreen #photo-dialog :is(.photo-caption,.photo-nav,#close-photo){displa
 #scene canvas{position:absolute;inset:0;z-index:1;mix-blend-mode:screen;filter:hue-rotate(225deg) saturate(0.62) brightness(1.2)}
 
 /* 右下角可选寄语：无边框无背景，字号比主标题略小，颜色可在面板选择 */
-.corner-note{position:absolute;bottom:72px;right:34px;z-index:2;max-width:44vw;text-align:right;font-family:Georgia,'Songti SC',SimSun,serif;font-size:26px;letter-spacing:3px;line-height:1.4;color:#f3d7e2;pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.corner-note{position:absolute;bottom:72px;right:34px;z-index:2;max-width:44vw;text-align:right;white-space:pre-line;font-family:Georgia,'Songti SC',SimSun,serif;font-size:26px;letter-spacing:3px;line-height:1.4;color:#f3d7e2;pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.6)}
 .corner-note[hidden]{display:none}
 
 /* 背景视频 / 背景音乐 控制面板 */
