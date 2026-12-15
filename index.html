@@ -1,11 +1,12 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07140f"><title>暖暖的圣诞 · 手势粒子树</title><link rel="stylesheet" href="christmas.css?v=20261215l"><script type="importmap">{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script><script>/* 提升主渲染后备分辨率，避免导出视频发虚 */try{Object.defineProperty(window,'devicePixelRatio',{get:function(){return 2;},configurable:true});}catch(e){}</script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07140f"><title>暖暖的圣诞 · 手势粒子树</title><link rel="stylesheet" href="christmas.css?v=20261215m"><script type="importmap">{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script><script>/* 提升主渲染后备分辨率，避免导出视频发虚 */try{Object.defineProperty(window,'devicePixelRatio',{get:function(){return 2;},configurable:true});}catch(e){}</script></head>
 <body>
 <div id="scene" aria-label="可旋转的圣诞粒子场景"><video id="bg-video" muted loop autoplay playsinline webkit-playsinline></video></div>
 <header class="topbar"><a class="brand" href="/">✦ <span>暖暖的圣诞<small>Nikki Christmas Miracle</small></span></a><div class="top-actions"><span class="privacy">本地运行 · 照片不上传</span><button id="fullscreen" class="quiet" title="只看作品，按 Esc 退出全屏">全屏欣赏</button></div></header>
 <section class="intro"><div class="edition">CHRISTMAS, IN YOUR HANDS</div><h1>你的存在，<br>是最好的圣诞礼物。</h1><p>张开手，让星光散落。<br>轻轻一捏，把珍藏的瞬间带到眼前。</p><label class="upload-button" for="photos" tabindex="0">＋ 放入我的照片</label><input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden><div id="photo-status" class="subtle" role="status">点击下方缩略图，先看一张示例照片</div></section>
 <div class="scene-caption"><span id="shape-label">THE CHRISTMAS TREE</span><strong id="shape-description">让美好，慢慢聚拢</strong></div>
+<div class="corner-note" id="corner-note" hidden></div>
 <section class="control-panel" aria-label="手势和摄像头设置">
  <div class="panel-actions">
   <button id="start">开启手势</button><button id="stop" disabled>关闭摄像头</button>
@@ -104,6 +105,14 @@
     <button class="media-btn" id="record-toggle" type="button">开始录制</button>
     <span class="media-name" id="record-status">未录制</span>
   </div>
+  <div class="media-divider"></div>
+  <div class="media-row">
+    <label class="media-row" style="margin:0"><input type="checkbox" id="corner-note-show"> 显示右下角文字</label>
+  </div>
+  <div class="media-row">
+    <input id="corner-note-text" type="text" maxlength="24" placeholder="右下角寄语" style="flex:1;min-width:0">
+    <input id="corner-note-color" type="color" value="#f3d7e2" title="文字颜色" style="width:38px;height:30px;padding:2px">
+  </div>
   </div>
 </div>
 <audio id="bgm-audio" loop></audio>
@@ -124,7 +133,7 @@
       .replace(/const MODEL_URL =[^\n]*/, 'const MODEL_URL = new URL("public/models/hand_landmarker.task", appRoot).href;');
     workerBlobUrl = URL.createObjectURL(new Blob([rewritten], {type:'application/javascript'}));
   }
-  fetch(workerFile+'?v=20261215l').then(function(r){return r.text();}).then(buildBlob).catch(function(){});
+  fetch(workerFile+'?v=20261215m').then(function(r){return r.text();}).then(buildBlob).catch(function(){});
   function PatchedWorker(url, opts){
     var href = url && url.toString ? url.toString() : String(url);
     if(workerBlobUrl && href.indexOf(workerFile) >= 0){
@@ -223,6 +232,22 @@
     collapseBtn.textContent=hidden?'展开':'收起';
   });
 
+  // ---------- 右下角寄语 ----------
+  var noteEl=document.getElementById('corner-note');
+  var noteShow=document.getElementById('corner-note-show');
+  var noteText=document.getElementById('corner-note-text');
+  var noteColor=document.getElementById('corner-note-color');
+  function applyNote(){
+    var txt=noteText.value.trim();
+    noteEl.textContent=txt;
+    noteEl.style.color=noteColor.value;
+    noteEl.hidden=!(noteShow.checked && txt);
+  }
+  noteShow.addEventListener('change',applyNote);
+  noteText.addEventListener('input',applyNote);
+  noteColor.addEventListener('input',applyNote);
+  applyNote();
+
   // ---------- 录制并导出视频 ----------
   var recordBtn=document.getElementById('record-toggle');
   var recordStatus=document.getElementById('record-status');
@@ -274,10 +299,11 @@
         else if(n.nodeType===1){ collectLines(n,out,getComputedStyle(n)); }
       });
     }
-    ['.brand','.intro h1','.scene-caption'].forEach(function(sel){
+    [['.brand','left'],['.intro h1','left'],['.scene-caption','center'],['#corner-note','right']].forEach(function(cfg){
+      var sel=cfg[0], align=cfg[1];
       var el=document.querySelector(sel); if(!el) return;
       var lines=[]; collectLines(el,lines,getComputedStyle(el));
-      overlaySpecs.push({el:el,lines:lines,cs:getComputedStyle(el),align:(sel==='.scene-caption'?'center':'left')});
+      overlaySpecs.push({el:el,lines:lines,cs:getComputedStyle(el),align:align});
     });
     var bgVideo=document.getElementById('bg-video');
 
@@ -296,6 +322,7 @@
           recCtx.textBaseline='top';
           var x=r.left*sx;
           if(sp.align==='center'){ recCtx.textAlign='center'; x=r.left*sx+r.width*sx/2; }
+          else if(sp.align==='right'){ recCtx.textAlign='right'; x=r.right*sx; }
           else{ recCtx.textAlign='left'; }
           recCtx.fillText(ln.text,x,y*sy);
           y+=lh*sy;
@@ -396,5 +423,5 @@
   });
 })();
 </script>
-<script type="module" src="app.bundle.js?v=20261215l"></script>
+<script type="module" src="app.bundle.js?v=20261215m"></script>
 </body></html>

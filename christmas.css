@@ -195,6 +195,10 @@ html:fullscreen #photo-dialog :is(.photo-caption,.photo-nav,#close-photo){displa
 #scene #bg-video{position:absolute;top:96px;right:24px;width:42vw;max-width:560px;min-width:220px;aspect-ratio:16/9;height:auto;object-fit:cover;z-index:0;pointer-events:none;opacity:.70;border-radius:16px;border:1px solid rgba(247,199,218,.65);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 18px rgba(247,199,218,.18);background:#07140f}
 #scene canvas{position:absolute;inset:0;z-index:1;mix-blend-mode:screen;filter:hue-rotate(225deg) saturate(0.62) brightness(1.2)}
 
+/* 右下角可选寄语：无边框无背景，字号比主标题略小，颜色可在面板选择 */
+.corner-note{position:absolute;bottom:72px;right:34px;z-index:2;max-width:44vw;text-align:right;font-family:Georgia,'Songti SC',SimSun,serif;font-size:26px;letter-spacing:3px;line-height:1.4;color:#f3d7e2;pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.corner-note[hidden]{display:none}
+
 /* 背景视频 / 背景音乐 控制面板 */
 .media-panel{position:fixed;left:24px;bottom:70px;z-index:30;width:252px;padding:14px 15px;background:rgba(13,29,22,.86);border:1px solid rgba(124,128,85,.36);border-radius:12px;backdrop-filter:blur(15px);color:#e9e6d9;font-size:12px;line-height:1.6}
 .media-panel h3{margin:0 0 10px;font-size:13px;color:#ddc28b;font-weight:600;letter-spacing:1px}
