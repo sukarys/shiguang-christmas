@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07140f"><title>拾光圣诞 · 手势粒子树</title><link rel="stylesheet" href="christmas.css?v=20261213f"><script type="importmap">{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script><script>/* 提升主渲染后备分辨率，避免导出视频发虚 */try{Object.defineProperty(window,'devicePixelRatio',{get:function(){return 1.5;},configurable:true});}catch(e){}</script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07140f"><title>拾光圣诞 · 手势粒子树</title><link rel="stylesheet" href="christmas.css?v=20261213g"><script type="importmap">{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script><script>/* 提升主渲染后备分辨率，避免导出视频发虚 */try{Object.defineProperty(window,'devicePixelRatio',{get:function(){return 1.5;},configurable:true});}catch(e){}</script></head>
 <body>
 <div id="scene" aria-label="可旋转的圣诞粒子场景"><video id="bg-video" muted loop autoplay playsinline webkit-playsinline></video></div>
 <header class="topbar"><a class="brand" href="/">✦ <span>拾光圣诞<small>A LITTLE CHRISTMAS MAGIC</small></span></a><div class="top-actions"><span class="privacy">本地运行 · 照片不上传</span><button id="fullscreen" class="quiet" title="只看作品，按 Esc 退出全屏">全屏欣赏</button></div></header>
@@ -80,6 +80,7 @@
     <button class="media-btn" id="bg-video-clear" type="button" disabled>移除背景</button>
   </div>
   <label class="media-row" style="margin:0">背景透明度 <input type="range" id="bg-video-opacity" min="10" max="100" value="70"></label>
+  <label class="media-row" style="margin:0"><input type="checkbox" id="bg-video-hide" disabled> 隐藏背景</label>
   <div class="media-divider"></div>
   <div class="media-row">
     <button class="media-btn primary" id="bgm-pick" type="button">选择背景音乐</button>
@@ -146,6 +147,7 @@
   var videoMute=document.getElementById('bg-video-mute');
   var videoClear=document.getElementById('bg-video-clear');
   var videoOpacity=document.getElementById('bg-video-opacity');
+  var videoHide=document.getElementById('bg-video-hide');
   var videoUrl=null;
   videoPick.addEventListener('click',function(){videoFile.click();});
   videoFile.addEventListener('change',function(){
@@ -156,8 +158,9 @@
     bgVideo.src=videoUrl;bgVideo.muted=true;bgVideo.loop=true;
     bgVideo.play().catch(function(){});
     videoName.textContent=f.name;
-    videoToggle.disabled=false;videoMute.disabled=false;videoClear.disabled=false;
+    videoToggle.disabled=false;videoMute.disabled=false;videoClear.disabled=false;videoHide.disabled=false;
     videoToggle.textContent='暂停视频';videoMute.textContent='取消静音';
+    videoHide.checked=false;bgVideo.style.display='';
   });
   videoToggle.addEventListener('click',function(){
     if(bgVideo.paused){bgVideo.play().catch(function(){});videoToggle.textContent='暂停视频';}
@@ -170,11 +173,17 @@
   function applyBgOpacity(){bgVideo.style.opacity=(videoOpacity.value/100).toFixed(2);}
   videoOpacity.addEventListener('input',applyBgOpacity);
   applyBgOpacity();
+  function applyBgHide(){
+    if(videoHide.checked){bgVideo.pause();bgVideo.style.display='none';}
+    else{bgVideo.style.display='';if(bgVideo.getAttribute('src')){bgVideo.play().catch(function(){});}}
+  }
+  videoHide.addEventListener('change',applyBgHide);
   videoClear.addEventListener('click',function(){
     bgVideo.pause();bgVideo.muted=true;bgVideo.removeAttribute('src');bgVideo.load();
     if(videoUrl){URL.revokeObjectURL(videoUrl);videoUrl=null;}
     videoName.textContent='未设置';videoFile.value='';
-    videoToggle.disabled=true;videoMute.disabled=true;videoClear.disabled=true;
+    videoToggle.disabled=true;videoMute.disabled=true;videoClear.disabled=true;videoHide.disabled=true;
+    videoHide.checked=false;bgVideo.style.display='';
   });
 
   // ---------- 背景音乐 ----------
