@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07140f"><title>暖暖的圣诞 · 手势粒子树</title><link rel="stylesheet" href="christmas.css?v=20261215h"><script type="importmap">{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script><script>/* 提升主渲染后备分辨率，避免导出视频发虚 */try{Object.defineProperty(window,'devicePixelRatio',{get:function(){return 2;},configurable:true});}catch(e){}</script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07140f"><title>暖暖的圣诞 · 手势粒子树</title><link rel="stylesheet" href="christmas.css?v=20261215j"><script type="importmap">{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script><script>/* 提升主渲染后备分辨率，避免导出视频发虚 */try{Object.defineProperty(window,'devicePixelRatio',{get:function(){return 2;},configurable:true});}catch(e){}</script></head>
 <body>
 <div id="scene" aria-label="可旋转的圣诞粒子场景"><video id="bg-video" muted loop autoplay playsinline webkit-playsinline></video></div>
 <header class="topbar"><a class="brand" href="/">✦ <span>暖暖的圣诞<small>Nikki Christmas Miracle</small></span></a><div class="top-actions"><span class="privacy">本地运行 · 照片不上传</span><button id="fullscreen" class="quiet" title="只看作品，按 Esc 退出全屏">全屏欣赏</button></div></header>
@@ -124,7 +124,7 @@
       .replace(/const MODEL_URL =[^\n]*/, 'const MODEL_URL = new URL("public/models/hand_landmarker.task", appRoot).href;');
     workerBlobUrl = URL.createObjectURL(new Blob([rewritten], {type:'application/javascript'}));
   }
-  fetch(workerFile+'?v=20261215h').then(function(r){return r.text();}).then(buildBlob).catch(function(){});
+  fetch(workerFile+'?v=20261215j').then(function(r){return r.text();}).then(buildBlob).catch(function(){});
   function PatchedWorker(url, opts){
     var href = url && url.toString ? url.toString() : String(url);
     if(workerBlobUrl && href.indexOf(workerFile) >= 0){
@@ -234,8 +234,8 @@
     hd:{w:1920,bitrate:16000000},
     uhd:{w:2560,bitrate:28000000}
   };
-  /* 不叠加色相/饱和度/亮度滤镜，录制画面保持粒子原生配色 */
-  var REC_FILTER='none';
+  /* 与页面 #scene canvas 的 CSS 滤镜保持一致，让录制树身带上同款浅粉 */
+  var REC_FILTER='hue-rotate(225deg) saturate(0.62) brightness(1.2)';
 
   function recordMime(){
     if(!window.MediaRecorder) return '';
@@ -308,9 +308,9 @@
       try{
         var vw=window.innerWidth||1, vh=window.innerHeight||1;
         var sx=tw/vw, sy=th/vh;
-        // 底色
+        // 底色：中性近黑，避免深绿底色在成片里发绿（与参考星空底一致）
         recCtx.filter='none';
-        recCtx.fillStyle='#07140f';
+        recCtx.fillStyle='#060303';
         recCtx.globalAlpha=1;
         recCtx.fillRect(0,0,tw,th);
         // 背景视频（置于粒子树之后、文字之前）
@@ -396,5 +396,5 @@
   });
 })();
 </script>
-<script type="module" src="app.bundle.js?v=20261215h"></script>
+<script type="module" src="app.bundle.js?v=20261215j"></script>
 </body></html>
