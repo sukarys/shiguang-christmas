@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07140f"><title>暖暖的圣诞 · 手势粒子树</title><link rel="stylesheet" href="christmas.css?v=20261215e"><script type="importmap">{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script><script>/* 提升主渲染后备分辨率，避免导出视频发虚 */try{Object.defineProperty(window,'devicePixelRatio',{get:function(){return 2;},configurable:true});}catch(e){}</script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07140f"><title>暖暖的圣诞 · 手势粒子树</title><link rel="stylesheet" href="christmas.css?v=20261215f"><script type="importmap">{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script><script>/* 提升主渲染后备分辨率，避免导出视频发虚 */try{Object.defineProperty(window,'devicePixelRatio',{get:function(){return 2;},configurable:true});}catch(e){}</script></head>
 <body>
 <div id="scene" aria-label="可旋转的圣诞粒子场景"><video id="bg-video" muted loop autoplay playsinline webkit-playsinline></video></div>
 <header class="topbar"><a class="brand" href="/">✦ <span>暖暖的圣诞<small>Nikki Christmas Miracle</small></span></a><div class="top-actions"><span class="privacy">本地运行 · 照片不上传</span><button id="fullscreen" class="quiet" title="只看作品，按 Esc 退出全屏">全屏欣赏</button></div></header>
@@ -124,7 +124,7 @@
       .replace(/const MODEL_URL =[^\n]*/, 'const MODEL_URL = new URL("public/models/hand_landmarker.task", appRoot).href;');
     workerBlobUrl = URL.createObjectURL(new Blob([rewritten], {type:'application/javascript'}));
   }
-  fetch(workerFile+'?v=20261215e').then(function(r){return r.text();}).then(buildBlob).catch(function(){});
+  fetch(workerFile+'?v=20261215f').then(function(r){return r.text();}).then(buildBlob).catch(function(){});
   function PatchedWorker(url, opts){
     var href = url && url.toString ? url.toString() : String(url);
     if(workerBlobUrl && href.indexOf(workerFile) >= 0){
@@ -262,20 +262,77 @@
     recCanvas=document.createElement('canvas');
     recCanvas.width=tw; recCanvas.height=th;
     recCtx=recCanvas.getContext('2d');
-    recCtx.fillStyle='#07140f';
-    recCtx.filter='none';
     recCtx.imageSmoothingEnabled=true;
     recCtx.imageSmoothingQuality='high';
-    recCtx.fillRect(0,0,tw,th);
-    if('filter' in recCtx) recCtx.filter=REC_FILTER;
+
+    // 采集要写进成片的文字元素（标题、祝福语、形态说明），控件面板不录
+    var overlaySpecs=[];
+    function collectLines(el,out,inherited){
+      Array.prototype.forEach.call(el.childNodes,function(n){
+        if(n.nodeType===3){ var t=n.textContent.trim(); if(t) out.push({text:t,cs:inherited}); }
+        else if(n.tagName==='BR'){ out.push({br:true}); }
+        else if(n.nodeType===1){ collectLines(n,out,getComputedStyle(n)); }
+      });
+    }
+    ['.brand','.intro h1','.scene-caption'].forEach(function(sel){
+      var el=document.querySelector(sel); if(!el) return;
+      var lines=[]; collectLines(el,lines,getComputedStyle(el));
+      overlaySpecs.push({el:el,lines:lines,cs:getComputedStyle(el),align:(sel==='.scene-caption'?'center':'left')});
+    });
+    var bgVideo=document.getElementById('bg-video');
+
+    function drawOverlays(sx,sy){
+      overlaySpecs.forEach(function(sp){
+        var r=sp.el.getBoundingClientRect();
+        if(r.width<=0||r.height<=0) return;
+        var y=r.top*sy;
+        sp.lines.forEach(function(ln){
+          if(ln.br){ y+=22*sy; return; }
+          var cs=ln.cs||sp.cs;
+          var fs=parseFloat(cs.fontSize)||16;
+          var lh=parseFloat(cs.lineHeight); if(!lh||isNaN(lh)) lh=fs*1.45;
+          recCtx.font=(cs.fontWeight||'400')+' '+Math.round(fs*sy)+'px '+(cs.fontFamily||'sans-serif');
+          recCtx.fillStyle=cs.color||'#e9e6d9';
+          recCtx.textBaseline='top';
+          var x=r.left*sx;
+          if(sp.align==='center'){ recCtx.textAlign='center'; x=r.left*sx+r.width*sx/2; }
+          else{ recCtx.textAlign='left'; }
+          recCtx.fillText(ln.text,x,y*sy);
+          y+=lh*sy;
+        });
+      });
+    }
+
     recRaf=requestAnimationFrame(function drawLoop(){
       if(!recCtx){return;}
       try{
+        var vw=window.innerWidth||1, vh=window.innerHeight||1;
+        var sx=tw/vw, sy=th/vh;
+        // 底色
+        recCtx.filter='none';
+        recCtx.fillStyle='#07140f';
+        recCtx.globalAlpha=1;
+        recCtx.fillRect(0,0,tw,th);
+        // 背景视频（在树之后、文字之前）
+        if(bgVideo && bgVideo.readyState>=2 && bgVideo.style.display!=='none' && bgVideo.getAttribute('src')){
+          var br=bgVideo.getBoundingClientRect();
+          if(br.width>0){
+            var alpha=parseFloat(bgVideo.style.opacity); if(isNaN(alpha)) alpha=0.7;
+            recCtx.globalAlpha=alpha;
+            recCtx.drawImage(bgVideo,br.left*sx,br.top*sy,br.width*sx,br.height*sy);
+            recCtx.globalAlpha=1;
+          }
+        }
+        // 树粒子帧，套同款粉色滤镜
+        recCtx.filter=REC_FILTER;
         if(recVideo && recVideo.readyState>=2){
           recCtx.drawImage(recVideo,0,0,tw,th);
         }else{
           recCtx.drawImage(main,0,0,tw,th);
         }
+        // 标题与祝福文字（不套粉色滤镜，保持原色）
+        recCtx.filter='none';
+        drawOverlays(sx,sy);
       }catch(e){}
       recRaf=requestAnimationFrame(drawLoop);
     });
@@ -337,5 +394,5 @@
   });
 })();
 </script>
-<script type="module" src="app.bundle.js?v=20261215e"></script>
+<script type="module" src="app.bundle.js?v=20261215f"></script>
 </body></html>
