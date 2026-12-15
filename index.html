@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07140f"><title>暖暖的圣诞 · 手势粒子树</title><link rel="stylesheet" href="christmas.css?v=20261215r"><script type="importmap">{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script><script>/* 提升主渲染后备分辨率，避免导出视频发虚 */try{Object.defineProperty(window,'devicePixelRatio',{get:function(){return 2;},configurable:true});}catch(e){}</script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07140f"><title>暖暖的圣诞 · 手势粒子树</title><link rel="stylesheet" href="christmas.css?v=20261215s"><script type="importmap">{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script><script>/* 提升主渲染后备分辨率，避免导出视频发虚 */try{Object.defineProperty(window,'devicePixelRatio',{get:function(){return 2;},configurable:true});}catch(e){}</script></head>
 <body>
 <div id="scene" aria-label="可旋转的圣诞粒子场景"><video id="bg-video" muted loop autoplay playsinline webkit-playsinline></video></div>
 <header class="topbar"><a class="brand" href="/">✦ <span>暖暖的圣诞<small>Nikki Christmas Miracle</small></span></a><div class="top-actions"><span class="privacy">本地运行 · 照片不上传</span><button id="fullscreen" class="quiet" title="只看作品，按 Esc 退出全屏">全屏欣赏</button></div></header>
@@ -110,7 +110,7 @@
     <label class="media-row" style="margin:0"><input type="checkbox" id="corner-note-show"> 显示右下角文字</label>
   </div>
   <div class="media-row">
-    <textarea id="corner-note-text" rows="2" maxlength="24" placeholder="右下角寄语，回车换行" style="flex:1;min-width:0;resize:vertical"></textarea>
+    <textarea id="corner-note-text" rows="3" maxlength="200" placeholder="右下角寄语，回车换行" style="flex:1;min-width:0;resize:vertical"></textarea>
     <input id="corner-note-color" type="color" value="#f3d7e2" title="文字颜色" style="width:38px;height:30px;padding:2px">
   </div>
   </div>
@@ -133,7 +133,7 @@
       .replace(/const MODEL_URL =[^\n]*/, 'const MODEL_URL = new URL("public/models/hand_landmarker.task", appRoot).href;');
     workerBlobUrl = URL.createObjectURL(new Blob([rewritten], {type:'application/javascript'}));
   }
-  fetch(workerFile+'?v=20261215r').then(function(r){return r.text();}).then(buildBlob).catch(function(){});
+  fetch(workerFile+'?v=20261215s').then(function(r){return r.text();}).then(buildBlob).catch(function(){});
   function PatchedWorker(url, opts){
     var href = url && url.toString ? url.toString() : String(url);
     if(workerBlobUrl && href.indexOf(workerFile) >= 0){
@@ -306,6 +306,16 @@
     });
     var bgVideo=document.getElementById('bg-video');
 
+    function wrapOverlayText(ctx,text,maxW){
+      var out=[]; var cur='';
+      for(var i=0;i<text.length;i++){
+        var ch=text.charAt(i);
+        if(cur && ctx.measureText(cur+ch).width>maxW){ out.push(cur); cur=ch; }
+        else{ cur+=ch; }
+      }
+      if(cur){ out.push(cur); }
+      return out.length?out:[''];
+    }
     function drawOverlays(sx,sy){
       overlaySpecs.forEach(function(sp){
         var r=sp.el.getBoundingClientRect();
@@ -313,6 +323,7 @@
         var cs=getComputedStyle(sp.el);
         var lines=[]; collectLines(sp.el,lines,cs);
         var y=r.top*sy;
+        var maxW=Math.max(10,r.width*sx);
         lines.forEach(function(ln){
           if(ln.br){ return; }
           var lcs=ln.cs||cs;
@@ -325,8 +336,11 @@
           if(sp.align==='center'){ recCtx.textAlign='center'; x=r.left*sx+r.width*sx/2; }
           else if(sp.align==='right'){ recCtx.textAlign='right'; x=r.right*sx; }
           else{ recCtx.textAlign='left'; }
-          recCtx.fillText(ln.text,x,y);
-          y+=lh*sy;
+          var segs=wrapOverlayText(recCtx,ln.text,maxW);
+          segs.forEach(function(seg){
+            recCtx.fillText(seg,x,y);
+            y+=lh*sy;
+          });
         });
       });
     }
@@ -424,5 +438,5 @@
   });
 })();
 </script>
-<script type="module" src="app.bundle.js?v=20261215r"></script>
+<script type="module" src="app.bundle.js?v=20261215s"></script>
 </body></html>
