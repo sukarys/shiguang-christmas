@@ -27,9 +27,9 @@ async function createHandModel() {
     baseOptions: { modelAssetPath: MODEL_URL },
     runningMode: 'VIDEO',
     numHands: 2,
-    minHandDetectionConfidence: 0.5,
-    minHandPresenceConfidence: 0.5,
-    minTrackingConfidence: 0.5,
+    minHandDetectionConfidence: 0.4,
+    minHandPresenceConfidence: 0.4,
+    minTrackingConfidence: 0.4,
   };
   try {
     handLandmarker = await HandLandmarker.createFromOptions(vision, options);
