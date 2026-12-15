@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07140f"><title>拾光圣诞 · 手势粒子树</title><link rel="stylesheet" href="christmas.css?v=20261213h"><script type="importmap">{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script><script>/* 提升主渲染后备分辨率，避免导出视频发虚 */try{Object.defineProperty(window,'devicePixelRatio',{get:function(){return 1.5;},configurable:true});}catch(e){}</script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07140f"><title>拾光圣诞 · 手势粒子树</title><link rel="stylesheet" href="christmas.css?v=20261213i"><script type="importmap">{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script><script>/* 提升主渲染后备分辨率，避免导出视频发虚 */try{Object.defineProperty(window,'devicePixelRatio',{get:function(){return 2;},configurable:true});}catch(e){}</script></head>
 <body>
 <div id="scene" aria-label="可旋转的圣诞粒子场景"><video id="bg-video" muted loop autoplay playsinline webkit-playsinline></video></div>
 <header class="topbar"><a class="brand" href="/">✦ <span>拾光圣诞<small>A LITTLE CHRISTMAS MAGIC</small></span></a><div class="top-actions"><span class="privacy">本地运行 · 照片不上传</span><button id="fullscreen" class="quiet" title="只看作品，按 Esc 退出全屏">全屏欣赏</button></div></header>
@@ -97,9 +97,9 @@
   <div class="media-divider"></div>
   <div class="media-row">
     <select id="record-quality" aria-label="录制画质">
-      <option value="sd">流畅 720p · 6Mbps</option>
-      <option value="hd" selected>高清 1080p · 12Mbps</option>
-      <option value="uhd">超清 1440p · 20Mbps</option>
+      <option value="sd">流畅 720p · 8Mbps</option>
+      <option value="hd" selected>高清 1080p · 16Mbps</option>
+      <option value="uhd">超清 1440p · 28Mbps</option>
     </select>
     <button class="media-btn" id="record-toggle" type="button">开始录制</button>
     <span class="media-name" id="record-status">未录制</span>
@@ -230,9 +230,9 @@
   var recorder=null, recStream=null, recChunks=[], recTimer=null, recStart=0;
   var recCanvas=null, recCtx=null, recVideo=null, recRaf=0;
   var REC_QUALITY={
-    sd:{size:720, bitrate:6000000},
-    hd:{size:1080, bitrate:12000000},
-    uhd:{size:1440, bitrate:20000000}
+    sd:{w:1280,bitrate:8000000},
+    hd:{w:1920,bitrate:16000000},
+    uhd:{w:2560,bitrate:28000000}
   };
   /* 与页面 #scene canvas 的 CSS 滤镜保持一致，让录制画面带上同款粉色 */
   var REC_FILTER='hue-rotate(225deg) saturate(0.62) brightness(1.2)';
@@ -257,20 +257,24 @@
     recVideo.muted=true; recVideo.playsInline=true; recVideo.srcObject=mainStream;
     recVideo.play().catch(function(){});
 
+    var sw=main.width, sh=main.height;
+    var tw=q.w, th=Math.max(2,Math.round(q.w*sh/sw));
     recCanvas=document.createElement('canvas');
-    recCanvas.width=q.size; recCanvas.height=q.size;
+    recCanvas.width=tw; recCanvas.height=th;
     recCtx=recCanvas.getContext('2d');
     recCtx.fillStyle='#07140f';
     recCtx.filter='none';
-    recCtx.fillRect(0,0,recCanvas.width,recCanvas.height);
+    recCtx.imageSmoothingEnabled=true;
+    recCtx.imageSmoothingQuality='high';
+    recCtx.fillRect(0,0,tw,th);
     if('filter' in recCtx) recCtx.filter=REC_FILTER;
     recRaf=requestAnimationFrame(function drawLoop(){
       if(!recCtx){return;}
       try{
         if(recVideo && recVideo.readyState>=2){
-          recCtx.drawImage(recVideo,0,0,recCanvas.width,recCanvas.height);
+          recCtx.drawImage(recVideo,0,0,tw,th);
         }else{
-          recCtx.drawImage(main,0,0,recCanvas.width,recCanvas.height);
+          recCtx.drawImage(main,0,0,tw,th);
         }
       }catch(e){}
       recRaf=requestAnimationFrame(drawLoop);
@@ -286,7 +290,7 @@
     recStream=outStream;
 
     var mime=recordMime();
-    var opts=mime?{mimeType:mime,videoBitsPerSecond:q.bitrate}:{videoBitsPerSecond:q.bitrate};
+    var opts=mime?{mimeType:mime,videoBitsPerSecond:q.bitrate,audioBitsPerSecond:128000}:{videoBitsPerSecond:q.bitrate,audioBitsPerSecond:128000};
     try{ recorder=new MediaRecorder(outStream,opts); }
     catch(err){ recorder=new MediaRecorder(outStream); }
     recChunks=[];
