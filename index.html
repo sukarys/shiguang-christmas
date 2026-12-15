@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07140f"><title>拾光圣诞 · 手势粒子树</title><link rel="stylesheet" href="christmas.css?v=20261213b"><script type="importmap">{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script><script>/* 提升主渲染后备分辨率，避免导出视频发虚 */try{Object.defineProperty(window,'devicePixelRatio',{get:function(){return 1.5;},configurable:true});}catch(e){}</script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07140f"><title>拾光圣诞 · 手势粒子树</title><link rel="stylesheet" href="christmas.css?v=20261213c"><script type="importmap">{"imports":{"three":"https://fastly.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://fastly.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script><script>/* 提升主渲染后备分辨率，避免导出视频发虚 */try{Object.defineProperty(window,'devicePixelRatio',{get:function(){return 1.5;},configurable:true});}catch(e){}</script></head>
 <body>
 <div id="scene" aria-label="可旋转的圣诞粒子场景"><video id="bg-video" muted loop autoplay playsinline webkit-playsinline></video></div>
 <header class="topbar"><a class="brand" href="/">✦ <span>拾光圣诞<small>A LITTLE CHRISTMAS MAGIC</small></span></a><div class="top-actions"><span class="privacy">本地运行 · 照片不上传</span><button id="fullscreen" class="quiet" title="只看作品，按 Esc 退出全屏">全屏欣赏</button></div></header>
@@ -76,6 +76,7 @@
   </div>
   <div class="media-row">
     <button class="media-btn" id="bg-video-toggle" type="button" disabled>暂停视频</button>
+    <button class="media-btn" id="bg-video-mute" type="button" disabled>取消静音</button>
     <button class="media-btn" id="bg-video-clear" type="button" disabled>移除背景</button>
   </div>
   <div class="media-divider"></div>
@@ -141,6 +142,7 @@
   var videoPick=document.getElementById('bg-video-pick');
   var videoName=document.getElementById('bg-video-name');
   var videoToggle=document.getElementById('bg-video-toggle');
+  var videoMute=document.getElementById('bg-video-mute');
   var videoClear=document.getElementById('bg-video-clear');
   var videoUrl=null;
   videoPick.addEventListener('click',function(){videoFile.click();});
@@ -152,18 +154,22 @@
     bgVideo.src=videoUrl;bgVideo.muted=true;bgVideo.loop=true;
     bgVideo.play().catch(function(){});
     videoName.textContent=f.name;
-    videoToggle.disabled=false;videoClear.disabled=false;
-    videoToggle.textContent='暂停视频';
+    videoToggle.disabled=false;videoMute.disabled=false;videoClear.disabled=false;
+    videoToggle.textContent='暂停视频';videoMute.textContent='取消静音';
   });
   videoToggle.addEventListener('click',function(){
     if(bgVideo.paused){bgVideo.play().catch(function(){});videoToggle.textContent='暂停视频';}
     else{bgVideo.pause();videoToggle.textContent='播放视频';}
   });
+  videoMute.addEventListener('click',function(){
+    bgVideo.muted=!bgVideo.muted;
+    videoMute.textContent=bgVideo.muted?'取消静音':'开启声音';
+  });
   videoClear.addEventListener('click',function(){
-    bgVideo.pause();bgVideo.removeAttribute('src');bgVideo.load();
+    bgVideo.pause();bgVideo.muted=true;bgVideo.removeAttribute('src');bgVideo.load();
     if(videoUrl){URL.revokeObjectURL(videoUrl);videoUrl=null;}
     videoName.textContent='未设置';videoFile.value='';
-    videoToggle.disabled=true;videoClear.disabled=true;
+    videoToggle.disabled=true;videoMute.disabled=true;videoClear.disabled=true;
   });
 
   // ---------- 背景音乐 ----------

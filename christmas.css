@@ -193,7 +193,7 @@ html:fullscreen #photo-dialog :is(.photo-caption,.photo-nav,#close-photo){displa
 
 /* 浅粉主题：仅对主场景画布做色相/饱和度/亮度滤镜，不改动程序与照片原始文件。
    想微调：hue-rotate 角度越大越偏品红；saturate 控制饱和度；brightness 控制亮度。 */
-#scene #bg-video{position:absolute;top:112px;right:24px;width:200px;aspect-ratio:16/9;height:auto;object-fit:cover;z-index:2;pointer-events:none;border-radius:12px;border:1px solid rgba(180,157,84,.45);box-shadow:0 10px 30px rgba(0,0,0,.55);background:#07140f}
+#scene #bg-video{position:absolute;top:96px;right:24px;width:min(46vw,560px);aspect-ratio:16/9;height:auto;object-fit:cover;z-index:0;pointer-events:none;border-radius:16px;border:1px solid rgba(247,199,218,.65);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 18px rgba(247,199,218,.18);background:#07140f}
 #scene canvas{position:absolute;inset:0;z-index:1;mix-blend-mode:screen;filter:hue-rotate(225deg) saturate(0.62) brightness(1.2)}
 
 /* 背景视频 / 背景音乐 控制面板 */
